@@ -1,7 +1,9 @@
-import sys
 import msvcrt
+from ioex import *
 from process import *
 from communication import *
+
+colorThemeInit()
 
 assert len(sys.argv) == 4
 
@@ -14,16 +16,18 @@ chatroom_recv.connect((chatroom_host, chatroom_port))
 answer(chatroom_recv, "Mode?", "RecvMessage")
 
 input_buf = ""
-input_buf_lock = threading.Thread()
-io_lock = threading.Thread()
+input_buf_lock = threading.Lock()
+io_lock = threading.Lock()
 
 def sendMessage() -> None:
+
+    global input_buf
 
     while True:
         ch = msvcrt.getwch()
 
         with io_lock:
-            sys.stdout.write('\x1b[2K')
+            sys.stdout.write('\r\033[K')
 
             if ch == '\r':
                 chatroom_send = socket.socket()
@@ -33,30 +37,31 @@ def sendMessage() -> None:
                 answer(chatroom_send, "Message?", input_buf)
                 chatroom_send.close()
                 with input_buf_lock:
-                    input_buf.clear()
+                    input_buf = ""
 
             elif ch == "\x08":
                 with input_buf_lock:
-                    if input_buf:
-                        input_buf.pop_back()
+                    input_buf = input_buf[:-1]
             
             else:
                 input_buf += ch
             
-            sys.stdout.write("> " + input_buf)
+            sys.stdout.write("Chat Channel > " + input_buf)
         
     return
 
+sys.stdout.write("Chat Channel > ")
 send_thread = threading.Thread(target = sendMessage, daemon = True)
 send_thread.start()
 
 while True:
+
     message = recv(chatroom_recv)
 
     with io_lock:
-        sys.stdout.write('\x1b[2K')
-        print(recv(chatroom_recv))
-        sys.stdout.write("> " + input_buf)
+        sys.stdout.write('\r\033[K')
+        print(message)
+        sys.stdout.write("Chat Channel > " + input_buf)
 
     if message == "The game is end.":
         break

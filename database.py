@@ -130,6 +130,13 @@ while True:
 		with users_data_lock:
 			users_data[username][2] = False
 	
+	elif mode == "UpdateRating":
+	
+		username = ask(client, "Username?")
+		diff = int(ask(client, "Diff?"))
+		with users_data_lock:
+			users_data[username][1] += diff
+	
 	client.close()
 
 exit(0)

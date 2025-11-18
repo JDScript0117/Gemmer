@@ -75,7 +75,7 @@ def listeningForOthers(public_port: int) -> None:
 
 	while True:
 	
-		public_client, public_address = to_public.accept()
+		public_client, _ = to_public.accept()
 		mode = ask(public_client, "Mode?")
 		
 		if mode == "GetGameroomPort":
@@ -157,17 +157,21 @@ while True:
 		send(client, result)
 
 client.close()
+
 public_thread.join(timeout = 5)
+
 server = socket.socket()
 server.connect((host, server_port))
 answer(server, "Mode?", "FreePort")
 answer(server, "Port?", str(port))
 server.close()
+
 server = socket.socket()
 server.connect((host, server_port))
 answer(server, "Mode?", "FreePort")
 answer(server, "Port?", str(public_port))
 server.close()
+
 database = socket.socket()
 database.connect((host, dabase_port))
 answer(database, "Mode?", "FreeUser")

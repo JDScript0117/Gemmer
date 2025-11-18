@@ -1,8 +1,10 @@
 from communication import *
+from ioex import *
 from process import *
-from gamemodeconstants import *
+from constants import *
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+colorThemeInit()
 
 server = socket.socket()
 host = socket.gethostname()
@@ -34,7 +36,7 @@ def checkingWaitingSequence(server_port: int):
 					while len(waiting_players[gamemode]) >= number_of_players and len(free_ports):
 						gameroom_port = free_ports[0]
 						free_ports.pop(0)
-						gameroom_args: (str) = (str(gameroom_port), str(server_port), gamemode)
+						gameroom_args: (str) = (str(gameroom_port), str(server_port), str(database_port), gamemode)
 						for _ in range(number_of_players):
 							player = waiting_players[gamemode][0]
 							waiting_players[gamemode].pop(0)
@@ -88,7 +90,7 @@ while True:
 		
 		with waiting_players_lock:
 			gamemode = ask(client, "Gamemode?")
-			privateroom_port = int(ask(client, "Port?"))
+			public_port = int(ask(client, "Port?"))
 			username = ask(client, "Username?")
 			waiting_players[gamemode].append((public_port, username))
 			send(client, "Accepted!")

@@ -1,5 +1,7 @@
 import sys
 from communication import *
+from randomex import *
+from constants import *
 
 assert len(sys.argv) == 2
 
@@ -24,6 +26,9 @@ while True:
     elif mode == "BanPlayer":
         username = ask(client, "Username?")
         banned_players.add(username)
+        message = randomChoice(LEAVING_MESSAGE)
+        for player in players:
+            send(player, "[" + username + "]: " + message)
 
     elif mode == "RecvMessage":
         players.append(client)

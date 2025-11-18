@@ -1,15 +1,10 @@
 import getpass
+from ioex import *
 from process import *
 from communication import *
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-
-def clear_terminal() -> None:
-	if os.name == "nt":
-		os.system("cls")
-	else:
-		os.system("clear")
-	return 
+colorThemeInit()
 
 server = socket.socket()
 
@@ -49,12 +44,6 @@ privateroom_port = int(result)
 privateroom.connect((server_host, privateroom_port))
 
 username = ""
-
-def getUntilInDict(string: str, fail: str, trans: dict[str, str]) -> str:
-	result = input(string)
-	while result not in trans:
-		result = input(fail)
-	return trans[result]
 
 while True:
 	mode = getUntilInDict(
