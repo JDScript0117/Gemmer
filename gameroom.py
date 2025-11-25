@@ -63,7 +63,7 @@ print("Finish sending chatroom-port to all players.")
 
 gamelogic_args: tuple[str, ...] = (str(port), gamemode)
 for username, player in players.items():
-	gamelogic_args = gamelogic_args + (username)
+	gamelogic_args = gamelogic_args + (username,)
 runCode("gamelogic", gamelogic_args)
 gamelogic, _ = gameroom.accept()
 
@@ -74,49 +74,43 @@ while True:
 	if mode == "Mode-EndGame":
 		break
 
-	if mode == "Mode-Print":
+	elif mode == "Mode-Print":
 		username = ask(gamelogic, "Username?")
-		message = ask(gamelogic, "Message?")
 		send(players[username], "Mode-Print")
-		send(players[username], message)
+		send(players[username], ask(gamelogic, "Message?"))
 
-	if mode == "Mode-Command":
+	elif mode == "Mode-Command":
 		username = ask(gamelogic, "Username?")
-		command = ask(gamelogic, "Command?")
 		send(players[username], "Mode-Command")
-		send(players[username], command)
+		send(players[username], ask(gamelogic, "Command?"))
 
-	if mode == "Mode-Ask":
+	elif mode == "Mode-Ask":
 		username = ask(gamelogic, "Username?")
-		question = ask(gamelogic, "Question?")
-		fail = ask(gamelogic, "Fail?")
-		trans = askDict(gamelogic)
 		send(players[username], "Mode-Ask")
-		send(players[username], question)
-		send(players[username], fail)
-		sendDict(players[username], trans)
-		send(gamelogic, ask(players[username], "Result?"))
+		send(players[username], ask(gamelogic, "Question?"))
+		send(players[username], ask(gamelogic, "Fail?"))
+		sendDict(players[username], askDict(gamelogic))
 
-	if mode == "Mode-React":
-		time.sleep(1.5)
-		for username, player in players.items():
-			if is_dead[username]:
-				continue
-			send(player, "Mode-React")
-		reactions: list[tuple[float, str, str]] = []
-		for username, player in players.items():
-			if is_dead[username]:
-				continue
-			for reaction in ask(player, "Reaction?").split('|'):
-				reactions.append((float(reaction.split(':')[0]), username, reaction.split(':')[1]))
-		reactions.sort()
-		result = ""
-		for reaction in reactions:
-			result += reaction[1] + ":" + reaction[2] + "|"
-		result = result[:-1]
-		send(gamelogic, result)
+	elif mode == "Mode-GetAnswer":
+		username = ask(gamelogic, "Username?")
+		send(players[username], "Mode-GetAnswer")
+		send(gamelogic, ask(players[username], "Answer?"))
 
-	if mode == "Mode-Die":
+	elif mode == "Mode-React":
+		username = ask(gamelogic, "Username?")
+		send(players[username], "Mode-React")
+		send(players[username], ask(gamelogic, "Question?"))
+		send(players[username], ask(gamelogic, "Fail?"))
+		sendDict(players[username], askDict(gamelogic))
+		send(players[username], ask(gamelogic, "Time?"))
+
+	elif mode == "Mode-GetReaction":
+		username = ask(gamelogic, "Username?")
+		send(players[username], "Mode-GetReaction")
+		send(gamelogic, ask(players[username], "Time?"))
+		send(gamelogic, ask(players[username], "Reaction?"))
+
+	elif mode == "Mode-Die":
 		username = ask(gamelogic, "Username?")
 		is_dead[username] = True
 		chatroom = socket.socket()
@@ -124,6 +118,10 @@ while True:
 		answer(chatroom, "Mode?", "BanPlayer")
 		answer(chatroom, "Username?", username)
 		chatroom.close()
+	
+	else:
+		print(mode)
+		sys.exit(1)
 
 print("The game ends.")
 

@@ -1,5 +1,4 @@
 import sys
-import threading
 import subprocess
 from ioex import *
 from communication import *
@@ -17,6 +16,9 @@ answer(gameroom, "Username?", username)
 
 chat_process = subprocess.Popen(["python", "-u", "chat.py", host, recv(gameroom), username], creationflags = subprocess.CREATE_NEW_CONSOLE)
 
+question_answer = ""
+reaction: tuple[float, str] = (0, "None")
+
 while True:
 
 	mode = recv(gameroom)
@@ -30,21 +32,23 @@ while True:
 	if mode == "Mode-Ask":
 		question = recv(gameroom)
 		fail = recv(gameroom)
-		table = recvDict(gameroom)
-		answer(gameroom, "Result?", getUntilInDict(question, fail, table))
+		trans = recvDict(gameroom)
+		question_answer = getUntilInDict(question, fail, trans)
+	
+	if mode == "Mode-GetAnswer":
+		answer(gameroom, "Answer?", question_answer)
 	
 	if mode == "Mode-React":
-		react_queue: Queue[tuple[float, str]] = Queue()
-		react_thread = threading.Thread(target = getReact, args = (react_queue,), daemon = True)
-		react_thread.start()
-		react_thread.join(timeout = 1.5)
-		sys.stdout.write('\n')
-		react_result: str = ""
-		while not react_queue.empty():
-			react_time, reaction = react_queue.get()
-			react_result += str(react_time) + ":" + reaction + "|"
-		react_result = react_result[:-1]
-		answer(gameroom, "Reaction?", react_result)
+		question = recv(gameroom)
+		fail = recv(gameroom)
+		trans = recvDict(gameroom)
+		react_time = float(recv(gameroom))
+		reaction = react(question, fail, trans, react_time)
+	
+	if mode == "Mode-GetReaction":
+		answer(gameroom, "Time?", str(reaction[0]))
+		answer(gameroom, "Reaction?", reaction[1])
+		reaction = (0, "None")
 	
 	if mode == "Mode-EndGame":
 		break

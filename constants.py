@@ -20,6 +20,24 @@ DICT_OF_NUMBER_OF_INITIAL_OCCUPATIONS_EACH_IDENTITY: Final[dict[str, dict[str, i
 		"Guard": 1
 	}
 }
+DICT_OF_NUMBER_OF_TIMES_OF_ABILITIES_EACH_OCCUPATION: Final[dict[str, dict[str, int]]] = {
+	"Classic": {
+		"King": 1,
+		"Knight": -1,
+		"Liar": 3,
+		"Docter": 1,
+		"Trader": -1,
+		"Monk": -1,
+		"Collector": -1,
+		"Detective": -1,
+		"Sage": -1,
+		"Sorcerer": 1,
+		"Magician": 1,
+		"Psychopomp": -1,
+		"Judge": 1,
+		"Alcoholic": -1
+	}
+}
 DICT_OF_NUMBER_OF_CARDS_EACH_TYPE: Final[dict[str, dict[str, int]]] = {
 	"Classic": {
 		"F-Place": 7,
@@ -53,12 +71,14 @@ DICT_OF_NUMBER_OF_INITIAL_CARDS_EACH_IDENTITY: Final[dict[str, dict[str, int]]] 
 		"Guard": 3
 	}
 }
+THINKING_TIME: float = 1.5
+REACTING_TIME: float = 1.5
 RATING_DIFF_FOR_WINNER: Final[dict[str, dict[str, int]]] = {
     "Classic": {
 		"Gemmer": 5,
 		"Spy": 5,
 		"Survivor": 17,
-		"Gaurd": 3
+		"Guard": 3
 	}
 }
 RATING_DIFF_FOR_LOSER: Final[dict[str, dict[str, int]]] = {
@@ -66,7 +86,7 @@ RATING_DIFF_FOR_LOSER: Final[dict[str, dict[str, int]]] = {
 		"Gemmer": -4,
 		"Spy": -4,
 		"Survivor": -1,
-		"Gaurd": -3
+		"Guard": -3
 	}
 }
 LEAVING_MESSAGE: Final[list[tuple[str, float]]] = [

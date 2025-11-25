@@ -12,7 +12,7 @@ chatroom.bind((host, port))
 chatroom.listen(16)
 
 players: list[socket.socket] = []
-banned_players: set[str] = {}
+banned_players: set[str] = set()
 
 while True:
     

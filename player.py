@@ -47,12 +47,17 @@ username = ""
 
 while True:
 	mode = getUntilInDict(
-		"To register or login?(R/L): ", "Invalid mode! To regester or login?(R/L): ",
+		"To register or login? (R/L): ", "Invalid mode! To regester or login? (R/L): ",
 		{"r": "Register", "R": "Register", "l": "Login", "L": "Login"}
 	)
 	username = input("Username(can't contain space like \"G E M\"): ")
-	while not username:
-		username = input("Username can't be empty! Username(can't contain space like \"G E M\"): ")
+	while True:
+		if not username:
+			username = input("Username can't be empty! Username(can't contain space like \"G E M\"): ")
+		elif len(username) >= 16:
+			username = input("Username is too long! Username(can't contain space like \"G E M\"): ")
+		else:
+			break
 	password = getpass.getpass(prompt = "Password: ")
 	while not password:
 		password = getpass.getpass(prompt = "Password can't be empty! Password: ")
@@ -109,14 +114,14 @@ while True:
 	event = ""
 	if waiting_mode != "None":
 		event = getUntilInDict(
-			"Waiting for a " + waiting_mode + " game...\nWhat do you wanna do?\nCancel waiting?(C): ",
-			"Invalid event! Cancel waiting?(C):",
+			"Waiting for a " + waiting_mode + " game...\nWhat do you wanna do?\nCancel waiting? (C): ",
+			"Invalid event! Cancel waiting? (C):",
 			{"c": "CancelWaiting", "C": "CancelWaiting"}
 		)
 	else:
 		event = getUntilInDict(
-			"What do you wanna do?\nTo quit or play a new game?(Q/P): ",
-			"Invalid event! To quit or play a new game?(Q/P):",
+			"What do you wanna do?\nTo quit or play a new game? (Q/P): ",
+			"Invalid event! To quit or play a new game? (Q/P):",
 			{"q": "Quit", "Q": "Quit", "p": "Play", "P": "Play"}
 		)
 	answer(privateroom, "Mode?", event)
@@ -126,8 +131,8 @@ while True:
 	
 	elif event == "Play":
 		answer(privateroom, "Gamemode?", getUntilInDict(
-			"1. Classic: 3 Guards, 1 Gemmer, 1 Spy, 1 Surviver\nWhich mode do you wanna play?(1 to 1): ",
-			"Invalid mode!\n1. Classic: 3 Guards, 1 Gemmer, 1 Spy, 1 Surviver\nWhich mode do you wanna play?(1 to 1): ",
+			"1. Classic: 3 Guards, 1 Gemmer, 1 Spy, 1 Surviver\nWhich mode do you wanna play? (1 to 1): ",
+			"Invalid mode!\n1. Classic: 3 Guards, 1 Gemmer, 1 Spy, 1 Surviver\nWhich mode do you wanna play? (1 to 1): ",
 			{"1": "Classic"}
 		))
 		clear_terminal()

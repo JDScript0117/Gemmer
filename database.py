@@ -88,7 +88,7 @@ while True:
 		with users_data_lock:
 			username = ask(client, "Username?")
 			if " " in username:
-				send(client, "Invalid username!")
+				send(client, "Invalid username! Username cann't contain space!")
 			elif username in users_data:
 				send(client, "This username has been used before!")
 			else:

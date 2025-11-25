@@ -44,7 +44,7 @@ def runCode(name: str, args: tuple[str, ...]) -> None:
 	return
 
 def runCodeInNewWindowAndWaiting(name: str, args: tuple[str, ...]) -> None:
-	command = ["python", name + ".py"]
+	command = ["python", "-u", name + ".py"]
 	for arg in args:
 		command.append(arg)
 	process = subprocess.Popen(command, creationflags = subprocess.CREATE_NEW_CONSOLE)
